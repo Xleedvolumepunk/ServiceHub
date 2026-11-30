@@ -1,35 +1,66 @@
 # ServiceHub
 
-A small Go REST backend for plan, order, simulated-payment and subscription management. This is a portfolio MVP.
+**ServiceHub** — REST API сервис на Go для управления пользователями, тарифными планами, заказами, платежами и подписками.
 
-## Requirements
-- Go 1.23+
-- Docker / Docker Compose
+Проект предназначен для изучения и демонстрации принципов backend-разработки на Go: проектирования HTTP API, работы с реляционной базой данных, реализации бизнес-логики и обработки транзакций.
 
-## Run
-1. Start PostgreSQL: `docker compose up -d`
-2. Start the API: `go run ./cmd/api`
-3. API is at `http://localhost:8080`
+> **Статус проекта:** MVP
 
-Database connection can be overridden with `DATABASE_URL` (defaults to the local Compose database).
+## Возможности
 
-## Endpoints
-- `GET /health`
-- `GET /plans`
-- `POST /users` — `{ "email": "user@example.com" }`
-- `POST /orders` — `{ "user_id": 1, "plan_id": 1 }`
-- `POST /orders/{id}/pay` — simulated payment; atomically records payment, marks order paid, and creates a subscription
-- `GET /subscriptions?user_id=1`
-- `POST /subscriptions/{id}/cancel`
-- `POST /admin/plans` — `{ "name": "Premium", "price_cents": 150000, "duration_days": 30 }`
+- **Тарифные планы** — получение списка доступных тарифов и создание новых.
+- **Управление пользователями** — регистрация пользователей.
+- **Управление заказами** — создание заказов с привязкой к пользователю и тарифному плану.
+- **Обработка платежей** — имитация оплаты заказа с изменением его статуса.
+- **Управление подписками** — создание подписки после успешной оплаты и отмена действующих подписок.
+- **Транзакционная обработка** — выполнение связанных операций с заказом, оплатой и подпиской в рамках транзакции базы данных.
 
-## Example flow
-```bash
-curl http://localhost:8080/plans
-curl -X POST http://localhost:8080/users -H 'Content-Type: application/json' -d '{"email":"demo@example.com"}'
-curl -X POST http://localhost:8080/orders -H 'Content-Type: application/json' -d '{"user_id":1,"plan_id":1}'
-curl -X POST http://localhost:8080/orders/1/pay
-curl 'http://localhost:8080/subscriptions?user_id=1'
+## Технологии
+
+| Технология | Назначение |
+|---|---|
+| Go 1.23+ | Разработка backend-сервиса |
+| PostgreSQL | Реляционная база данных |
+| Docker Compose | Запуск инфраструктуры |
+| REST API | Взаимодействие с сервисом по HTTP |
+
+## Структура проекта
+
+```text
+ServiceHub/
+├── cmd/
+│   └── api/          # Точка входа приложения
+├── internal/         # Внутренняя логика приложения
+├── docker-compose.yml
+├── go.mod
+└── go.sum
 ```
 
-Payment is mocked, no real money or payment-provider integration. This is an MVP and not production-ready: authentication, authorization, idempotency, external payment integration, migration tooling, and fuller tests are future work.
+## Запуск проекта
+
+### Требования
+
+- Go 1.23 или выше
+- Docker
+- Docker Compose
+
+### 1. Клонирование репозитория
+
+```bash
+git clone https://github.com/Xleedvolumepunk/ServiceHub.git
+cd ServiceHub
+```
+
+### 2. Запуск PostgreSQL
+
+```bash
+docker compose up -d
+```
+
+### 3. Запуск сервиса
+
+```bash
+go run ./cmd/api
+```
+
+После
